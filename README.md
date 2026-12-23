@@ -1,72 +1,364 @@
-# Movie Ticket Management System Database
+# Cinema Seat Booking Management System
 
-A robust, fully normalized relational database designed for a cinema seat and ticket booking system. Built using MySQL, this project includes comprehensive schema definitions, sample data, and advanced programmable objects (Views, Stored Procedures, Triggers, and Indexes) to manage movies, screens, shows, seats, customers, and bookings.
+### SQL-Based Cinema Database Management Project
 
-## 🗄️ Database Schema Overview
+The Cinema Seat Booking Management System is a database project designed to manage cinema operations, including movies, screens, show schedules, seats, customers, and ticket bookings.
 
-The database (`movie_ticket_management`) consists of 7 interconnected tables ensuring high data integrity through Primary Keys, Foreign Keys, and Unique Constraints:
+The project uses relational database concepts to organise cinema information, maintain relationships between tables, and manage booking records efficiently.
 
-1. **`movies`**: Stores movie metadata (title, genre, duration, language, release date).
-2. **`screens`**: Details about cinema screens/auditoriums (theater name, total capacity, location).
-3. **`customers`**: Customer profiles and contact information.
-4. **`shows`**: Maps movies to screens at specific dates and times. Prevents double-booking a screen at the same time.
-5. **`seats`**: Physical seating inventory per screen, categorized by type (Regular, Premium, Recliner) with base pricing.
-6. **`bookings`**: Header table for customer reservations, tracking overall status and auto-calculated total amounts.
-7. **`booking_seats`**: Junction table mapping specific seats to a booking for a specific show. Prevents double-booking the exact same seat for a single show.
+The database is designed around a cinema booking workflow where customers can view available shows and book seats for their selected movie.
 
-## 🚀 Advanced Database Features
+---
 
-This project leverages advanced MySQL features to automate business logic and optimize data retrieval.
+## 1. Problem Statement
 
-### ⚡ Indexes (Performance Optimization)
-Custom indexes are applied to frequent search paths to speed up query execution:
-* `idx_movies_title`: Fast movie searches by name.
-* `idx_shows_movie_date`: Optimizes filtering shows by movie and date.
-* `idx_bookings_customer_date`: Speeds up customer booking history lookups.
-* `idx_seats_screen_type`: Optimizes seat filtering.
+Managing cinema operations requires maintaining information about movies, screens, show timings, seats, customers, and bookings.
 
-### 🔄 Triggers (Automated Business Logic)
-Triggers handle automatic price calculations and enforce strict state rules:
-* `trg_booking_seats_before_insert`: Prevents adding seats to a 'Cancelled' booking.
-* `trg_booking_seats_after_insert`: Automatically recalculates and updates the `total_amount` in the `bookings` table when a seat is added.
-* `trg_booking_seats_after_delete`: Recalculates the total when a seat is removed.
-* `trg_booking_seats_after_update`: Recalculates the total if seat pricing or assignment changes.
+Without a properly structured database, cinema management can face challenges such as:
 
-### 📊 Views (Standardized Reporting)
-Pre-compiled queries for complex reporting:
-* `v_movie_show_schedule`: A unified calendar view of all upcoming shows.
-* `v_booking_details`: A comprehensive ledger joining customer, movie, show, and booking data.
-* `v_show_seat_inventory`: Real-time telemetry on booked vs. available seats per show.
-* `v_revenue_by_movie`: Aggregated box office revenue and booking counts per movie.
+- Maintaining movie and screen information.
+- Organising multiple shows throughout the day.
+- Managing seat availability.
+- Maintaining customer and booking records.
+- Preventing inconsistent or unrelated records.
+- Retrieving booking information efficiently.
 
-### 🛠️ Stored Procedures (Reusable Actions)
-Safe, parameterized operations for application integration:
-* `sp_search_movies(keyword)`: Finds movies matching a text string.
-* `sp_get_shows_by_date(date)`: Retrieves the full schedule for a specific day.
-* `sp_get_available_seats(show_id)`: Returns all unbooked seats for a specific show.
-* `sp_book_one_seat(booking_id, customer_id, show_id, seat_id)`: A transactional procedure that safely reserves a seat, validates the price, creates the booking header (if new), and relies on triggers to calculate totals.
+A relational database provides a structured approach to managing these operations while maintaining data integrity.
 
-## 📦 Sample Dataset Included
+## 2. Proposed Solution
 
-The initialization script comes with a realistic starter dataset to immediately test queries:
-* **4 Movies**
-* **4 Screens** (12 seats each: 4 Regular, 4 Premium, 4 Recliner)
-* **48 Seats** Total
-* **16 Shows** (4 shows per screen)
-* **8 Customers**
-* **8 Bookings** (with 10 associated seat reservations)
+The Cinema Seat Booking Management System provides a relational database solution using SQL.
 
-## 💻 Setup Instructions
+The database is organised into separate tables connected through primary keys and foreign keys.
 
-1. Install a MySQL server (e.g., MySQL Community Server, XAMPP, or MariaDB).
-2. Open your preferred SQL client (MySQL Workbench, DBeaver, DataGrip, or CLI).
-3. Open the provided `.sql` script file.
-4. Execute the entire script. It will automatically:
-   * Create the database (`movie_ticket_management`).
-   * Build all tables with constraints.
-   * Insert the sample data.
-   * Generate all Indexes, Triggers, Views, and Stored Procedures.
-5. You can now test the views (e.g., `SELECT * FROM v_show_seat_inventory;`) or call the procedures (e.g., `CALL sp_get_shows_by_date('2026-10-12');`).
-```eof
+The system manages:
 
-The README file has been successfully generated. It provides a clean, professional overview of the database structure, its programmable objects, and instructions for setup. Let me know if you'd like to add any specific sections to it!
+- Movie information.
+- Cinema screen details.
+- Show schedules.
+- Seat information.
+- Customer records.
+- Booking details.
+- Individual seats associated with bookings.
+
+SQL queries and database objects are used to retrieve, manage, and organise the information.
+
+## 3. Key Features
+
+- **Movie Management:** Maintain movie information such as movie names and related details.
+- **Screen Management:** Organise cinema screens and their associated movie schedules.
+- **Show Management:** Manage four shows per day.
+- **Seat Management:** Maintain seat records for cinema screens.
+- **Customer Management:** Store customer information.
+- **Booking Management:** Maintain customer booking records.
+- **Multiple Seat Bookings:** Associate multiple seats with a single booking.
+- **Relational Integrity:** Use primary keys and foreign keys to maintain relationships.
+- **SQL Operations:** Perform data insertion, updating, deletion, and retrieval.
+- **Database Objects:** Work with indexes, views, stored procedures, and triggers.
+
+### Sample Movie Records
+
+The project includes movie examples such as:
+
+- Sahasam
+- Pushpa 2
+- Mahendragiri Varahi
+- Romanchakam
+
+## 4. Technology Stack
+
+### Database
+
+| Technology | Purpose |
+|---|---|
+| MySQL | Relational database management system. |
+| SQL | Creating, managing, and querying database records. |
+| MySQL Workbench | Database development and query execution, if used. |
+
+### SQL Concepts
+
+| Concept | Purpose |
+|---|---|
+| DDL | Creating and modifying database structures. |
+| DML | Inserting, updating, and deleting records. |
+| DQL | Retrieving records using SELECT queries. |
+| Primary Keys | Uniquely identifying records. |
+| Foreign Keys | Establishing relationships between tables. |
+| Joins | Retrieving related information from multiple tables. |
+| Subqueries | Using queries inside other queries. |
+| CTEs | Organising complex queries into reusable result sets. |
+| Window Functions | Performing calculations across related rows. |
+| Views | Creating reusable virtual tables. |
+| Stored Procedures | Organising reusable SQL operations. |
+| Triggers | Executing database logic in response to specified events. |
+| Indexes | Improving data retrieval performance. |
+| Normalization | Reducing unnecessary data duplication. |
+
+## 5. System Architecture
+
+The database follows a relational structure in which different tables represent individual cinema entities.
+
+```text
+              CINEMA MANAGEMENT SYSTEM
+                         |
+          +--------------+--------------+
+          |              |              |
+          v              v              v
+        Movies         Screens        Customers
+          |              |
+          |              v
+          |            Shows
+          |              |
+          |              v
+          |            Seats
+          |              |
+          +--------------+
+                         |
+                         v
+                      Bookings
+                         |
+                         v
+                   Booking_Seats
+```
+
+The database uses relationships between tables to organise cinema information and booking records.
+
+## 6. Database Design and Core Workflows
+
+### Database Tables
+
+The project contains the following main tables:
+
+| Table | Responsibility |
+|---|---|
+| `movies` | Stores movie information. |
+| `screens` | Stores cinema screen details. |
+| `shows` | Maintains movie show schedules. |
+| `seats` | Stores seat information for screens. |
+| `customers` | Maintains customer details. |
+| `bookings` | Stores customer booking records. |
+| `booking_seats` | Connects bookings with their selected seats. |
+
+### Important Business Rules
+
+1. Each screen is associated with only one movie at a time.
+2. Four shows are scheduled per day.
+3. Customers can book multiple seats.
+4. Each booking is associated with a customer.
+5. Booking and seat relationships are maintained through the `booking_seats` table.
+6. Primary and foreign keys help maintain relational integrity.
+
+### Core Database Workflow
+
+**1. Movie and Screen Management**
+
+Movie and screen information is maintained in their respective tables.
+
+**2. Show Scheduling**
+
+Show records connect movies and screens with their scheduled show details.
+
+**3. Seat Management**
+
+Seats are maintained separately and associated with their respective screens.
+
+**4. Customer Registration**
+
+Customer information is stored in the `customers` table.
+
+**5. Ticket Booking**
+
+Booking details are stored in the `bookings` table.
+
+**6. Seat Selection**
+
+The `booking_seats` table connects a booking with one or more selected seats.
+
+**7. Booking Retrieval**
+
+SQL joins can be used to retrieve customer, movie, show, and seat information associated with a booking.
+
+## 7. SQL Query Implementation
+
+The project provides practical experience with SQL queries and relational database operations.
+
+### Basic SQL Operations
+
+- CREATE
+- INSERT
+- SELECT
+- UPDATE
+- DELETE
+- ALTER
+
+### Advanced SQL Operations
+
+- INNER JOIN
+- LEFT JOIN
+- RIGHT JOIN
+- Subqueries
+- Common Table Expressions (CTEs)
+- Window Functions
+- Aggregate Functions
+- GROUP BY
+- HAVING
+- ORDER BY
+
+### Database Objects
+
+- Views
+- Stored Procedures
+- Triggers
+- Indexes
+
+These concepts help organise database logic, retrieve related information, and manage records efficiently.
+
+## 8. Project Folder Structure
+
+An example repository structure is shown below. Adjust the filenames to match the actual SQL files in your repository.
+
+```text
+cinema_seat_ticket_booking/
+│
+├── database/
+│   ├── create_tables.sql
+│   ├── insert_data.sql
+│   ├── queries.sql
+│   ├── views.sql
+│   ├── procedures.sql
+│   ├── triggers.sql
+│   └── indexes.sql
+│
+├── screenshots/
+│
+└── README.md
+```
+
+The structure separates table creation, sample data, queries, and database objects for easier maintenance.
+
+## 9. Installation and Local Setup
+
+### Prerequisites
+
+Install the following:
+
+- MySQL Server
+- MySQL Workbench (optional)
+- Git
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/koppisettimanoj26-lang/cinema_seat_ticket_booking.git
+cd cinema_seat_ticket_booking
+```
+
+### Step 2: Open MySQL Workbench
+
+Open MySQL Workbench and connect to your local MySQL server.
+
+### Step 3: Create a Database
+
+```sql
+CREATE DATABASE cinema_seat_booking;
+```
+
+Select the database:
+
+```sql
+USE cinema_seat_booking;
+```
+
+### Step 4: Create Database Tables
+
+Execute the SQL script containing the table creation statements.
+
+Create the required tables:
+
+- movies
+- screens
+- shows
+- seats
+- customers
+- bookings
+- booking_seats
+
+### Step 5: Insert Sample Data
+
+Execute the sample data insertion queries to populate the database.
+
+### Step 6: Execute SQL Queries
+
+Run the project queries to explore movie details, show schedules, customer bookings, and seat information.
+
+### Step 7: Verify Database Objects
+
+Execute the scripts for views, stored procedures, triggers, and indexes, where included in the project.
+
+## 10. Challenges and Lessons Learned
+
+### Understanding Table Relationships
+
+**Challenge:** Designing relationships between movies, screens, shows, seats, customers, and bookings.
+
+**Learning:** Understood how primary keys and foreign keys connect related tables and maintain data integrity.
+
+### Managing Multiple Seat Bookings
+
+**Challenge:** Representing multiple selected seats under a single booking.
+
+**Learning:** Used a separate `booking_seats` table to establish a relationship between bookings and seats.
+
+### Database Normalization
+
+**Challenge:** Organising information without unnecessary duplication.
+
+**Learning:** Improved understanding of relational database design and normalization.
+
+### Writing Complex SQL Queries
+
+**Challenge:** Retrieving information from multiple related tables.
+
+**Learning:** Practised joins, subqueries, CTEs, aggregate functions, and window functions.
+
+### Understanding Database Objects
+
+**Challenge:** Understanding how indexes, views, stored procedures, and triggers support database operations.
+
+**Learning:** Gained practical exposure to reusable SQL logic and database management concepts.
+
+## 11. Current Limitations
+
+- The project primarily focuses on relational database design and SQL operations.
+- It does not include a dedicated frontend application.
+- It does not include a separate backend API application.
+- Real-time seat availability and concurrent booking behaviour would require additional application-level or database transaction handling.
+- Production deployment and security configuration would require further work.
+
+## 12. Future Improvements
+
+- Develop a frontend application for cinema ticket booking.
+- Integrate a backend API for database operations.
+- Implement real-time seat availability.
+- Improve booking validation and duplicate seat booking prevention.
+- Introduce transaction handling for booking operations.
+- Add customer authentication and authorisation.
+- Generate booking reports and revenue summaries.
+- Improve query performance through indexing and query optimisation.
+- Add automated database testing.
+
+## 13. Project Status
+
+**Status:** SQL database project developed for practical learning.
+
+The project demonstrates relational database design and practical SQL concepts through a cinema seat booking use case.
+
+It provides hands-on experience with table relationships, data integrity, SQL queries, and database objects.
+
+## 14. Author
+
+**Developer:** K. Manoj Kumar
+
+**GitHub:** [koppisettimanoj26-lang](https://github.com/koppisettimanoj26-lang)
+
+**Project Repository:** [Cinema Seat Ticket Booking](https://github.com/koppisettimanoj26-lang/cinema_seat_ticket_booking)
